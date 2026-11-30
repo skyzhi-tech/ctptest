@@ -27,96 +27,64 @@ jobs:
           python -m pip install --upgrade pip pyinstaller
           python -m pip install .
 
-      - name: Build single-file EXE and portable ZIP
+      - name: Build single-file EXE
         shell: pwsh
         run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev" }
-          $releaseDir = "dist/release"
-          New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --windowed `
+            --onefile `
+            --paths . `
+            --specpath build `
+            --collect-submodules ctptest `
+            --collect-all exsdk `
+            --collect-all aiohttp `
+            --collect-all yarl `
+            --collect-data tzdata `
+            --hidden-import exsdk `
+            --hidden-import aiohttp `
+            --hidden-import yarl `
+            --hidden-import pandas `
+            --exclude-module pytest `
+            --exclude-module aiohttp.pytest_plugin `
+            --name "ctptest-$tag-win64" `
+            packaging/launcher.py
 
-          $commonArgs = @(
-            "--noconfirm",
-            "--clean",
-            "--windowed",
-            "--paths", ".",
-            "--specpath", "build",
-            "--collect-submodules", "ctptest",
-            "--collect-all", "exsdk",
-            "--collect-all", "aiohttp",
-            "--collect-all", "yarl",
-            "--collect-data", "tzdata",
-            "--hidden-import", "exsdk",
-            "--hidden-import", "aiohttp",
-            "--hidden-import", "yarl",
-            "--hidden-import", "pandas",
-            "--exclude-module", "pytest",
-            "--exclude-module", "aiohttp.pytest_plugin"
-          )
-
-          # 1. Single-file EXE
-          pyinstaller @commonArgs --onefile --name "ctptest-$tag-win64" packaging/launcher.py
-          Copy-Item "dist/ctptest-$tag-win64.exe" "$releaseDir/ctptest-$tag-win64.exe"
-
-          # 2. Portable folder ZIP (faster startup, lower antivirus false-positive rate)
-          pyinstaller @commonArgs --onedir --name "ctptest" packaging/launcher.py
-          Compress-Archive -Path "dist/ctptest/*" -DestinationPath "$releaseDir/ctptest-$tag-win64-portable.zip" -Force
-
-      - name: Smoke-test built executables
+      - name: Smoke-test built EXE
         shell: pwsh
         run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev" }
-          $targets = @(
-            "dist/release/ctptest-$tag-win64.exe",
-            "dist/ctptest/ctptest.exe"
-          )
+          $exe = "dist/ctptest-$tag-win64.exe"
+          $report = "build/selftest.txt"
+          Remove-Item $report -ErrorAction SilentlyContinue
 
-          foreach ($exe in $targets) {
-            $report = "build/selftest.txt"
-            Remove-Item $report -ErrorAction SilentlyContinue
-            $proc = Start-Process -FilePath $exe -ArgumentList "--self-test", $report -PassThru
-            $exited = $proc.WaitForExit(60000)
-            if (-not $exited) {
-              $proc.Kill()
-              throw "Smoke test timed out for $exe"
-            }
-            if (Test-Path $report) {
-              Get-Content $report
-            }
-            if ($proc.ExitCode -ne 0) {
-              throw "Smoke test failed for $exe with exit code $($proc.ExitCode)"
-            }
-            if (-not (Test-Path $report)) {
-              throw "Smoke test report missing for $exe"
-            }
-            Write-Host "Smoke test passed: $exe"
+          $proc = Start-Process -FilePath $exe -ArgumentList "--self-test", $report -PassThru
+          $exited = $proc.WaitForExit(60000)
+          if (-not $exited) {
+            $proc.Kill()
+            throw "Smoke test timed out for $exe"
           }
-
-      - name: Generate SHA256SUMS
-        shell: pwsh
-        run: |
-          Push-Location "dist/release"
-          try {
-            Get-FileHash *.exe, *.zip -Algorithm SHA256 |
-              Sort-Object Path |
-              ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" } |
-              Set-Content -Encoding utf8 SHA256SUMS.txt
-            Get-Content SHA256SUMS.txt
-          } finally {
-            Pop-Location
+          if (Test-Path $report) {
+            Get-Content $report
           }
+          if ($proc.ExitCode -ne 0) {
+            throw "Smoke test failed for $exe with exit code $($proc.ExitCode)"
+          }
+          if (-not (Test-Path $report)) {
+            throw "Smoke test report missing for $exe"
+          }
+          Write-Host "Smoke test passed: $exe"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ctptest-win64
-          path: dist/release/*
+          path: dist/*.exe
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
-          files: |
-            dist/release/*.exe
-            dist/release/*.zip
-            dist/release/SHA256SUMS.txt
+          files: dist/*.exe
