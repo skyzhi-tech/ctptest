@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ctptest"
-version = "0.1.0"
+version = "1.2"
 description = "开源 CTP 程序化交易测试与仿真验收工具（Windows GUI），基于 exsdk，内置 29 项测试点。"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["exsdk"]
+dependencies = ["exsdk>=1.16"]
 keywords = [
     "CTP",
     "ctptest",

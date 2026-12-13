@@ -66,7 +66,7 @@ python -m venv .venv
 
 ## 快速使用流程
 
-1. 准备期货公司提供的 **CTP 仿真/测评账号**、接入参数（`BrokerID`、`UserID`、`Password`、`AppID`、`AuthCode`、交易前置 `tcp://host:port`）以及 [exsdk Token](https://skyzhi.com/login)（首次登录 [skyzhi.com](https://skyzhi.com) 可免费体验 15 天专业版）。
+1. 准备期货公司提供的 **CTP 仿真/测评账号**、接入参数（`BrokerID`、`UserID`、`Password`、`AppID`、`AuthCode`、交易前置 `tcp://host:port`）以及 [exsdk Token](https://skyzhi.com/login)（微信扫码首次登录 [skyzhi.com](https://skyzhi.com) 可免费体验 7 天专业版）。
 2. 首次启动会自动打开「配置」窗口：选择 CTP 版本（生产／测评），填写账号、Token、交易前置、主测试合约和买卖价格，保存后点击「连接」（`config.example.toml` 仅作字段参考，无需手动复制）。
 3. 连接并同步就绪后，选择对应测试点并点击「开始」，实时查看回报结果，并使用系统截图工具保存验收证据。
 
@@ -94,5 +94,5 @@ python -m venv .venv
 ## 相关资源与贡献
 
 - **问题反馈与 PR**：欢迎提交 [GitHub Issues](https://github.com/skyzhi-tech/ctptest/issues) 或 Pull Request，提交问题时请附 Python/系统版本、复现步骤及脱敏日志。
-- **底层 SDK 官网与文档**：[天至科技 / 易行量化（https://skyzhi.com）](https://skyzhi.com)（首次登录免费享 15 天专业版体验） · [exsdk 开发文档](https://skyzhi.com/docs/overview) · [exsdk GitHub](https://github.com/skyzhi-tech/exsdk)
+- **底层 SDK 官网与文档**：[天至科技 / 易行量化（https://skyzhi.com）](https://skyzhi.com)（首次登录免费享 7 天专业版体验） · [exsdk 开发文档](https://skyzhi.com/docs/overview) · [exsdk GitHub](https://github.com/skyzhi-tech/exsdk)
 - **开源许可**：本项目采用 [MIT 许可证](LICENSE)；依赖的 `exsdk` 适用其自身的使用条款。

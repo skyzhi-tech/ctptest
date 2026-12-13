@@ -332,9 +332,10 @@ class Application:
         status = self.last_status.get("connection", "未连接")
         waiting_day = status == "READY" and not self.last_status.get("day")
         connecting = self.worker is not None and not self.closing and (
-            self.disconnecting or status in {"CONNECTING", "SYNCING"} or waiting_day)
-        hint = {"CONNECTING": "正在连接柜台", "SYNCING": "正在登录并同步"}.get(status, "")
-        label = {"CONNECTING": "连接中", "SYNCING": "同步中",
+            self.disconnecting or status in {"CONNECTING", "CONNECTED", "SYNCING"} or waiting_day)
+        hint = {"CONNECTING": "正在连接柜台", "CONNECTED": "已连前置，正在认证登录",
+                "SYNCING": "正在登录并同步"}.get(status, "")
+        label = {"CONNECTING": "连接中", "CONNECTED": "认证登录中", "SYNCING": "同步中",
                  "READY": "已连接", "ERROR": "连接异常", "DISCONNECTED": "连接已断开"}.get(status, status)
         if self.disconnecting:
             label, hint = "断开中", "正在断开连接"

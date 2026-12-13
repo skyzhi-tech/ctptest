@@ -1,7 +1,6 @@
 """All SDK access is confined to the worker thread; no network on import."""
 from dataclasses import asdict, is_dataclass
 import threading
-import time
 from .login_validation import build_ctp_account
 
 
@@ -41,7 +40,7 @@ class ExsdkAdapter:
 
     def poll(self, seconds=0.2):
         self._check()
-        self.api.wait_update(deadline=time.time() + seconds)
+        self.api.poll(seconds)
         data = {"status": self.api.trading_status()}
         for name, watch in self.watches.items():
             value = watch.data()

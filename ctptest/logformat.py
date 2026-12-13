@@ -11,7 +11,7 @@ WORDS = {"BUY": "买", "SELL": "卖", "OPEN": "开仓", "CLOSE": "平仓",
          "CLOSE_TODAY": "平今", "CLOSE_YESTERDAY": "平昨"}
 ORDER_STATES = {"PENDING": "待回报", "ALIVE": "未结束", "FILLED": "全部成交",
                 "CANCELLED": "已结束（未全成）", "REJECTED": "已拒绝"}
-CONNECTION_STATES = {"SYNCING": "登录同步中", "READY": "已登录", "DISCONNECTED": "连接断开", "ERROR": "连接异常"}
+CONNECTION_STATES = {"CONNECTED": "已连前置", "SYNCING": "登录同步中", "READY": "已登录", "DISCONNECTED": "连接断开", "ERROR": "连接异常"}
 
 
 def text(value):
